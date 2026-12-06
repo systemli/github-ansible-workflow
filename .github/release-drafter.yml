@@ -1,34 +1,33 @@
 name-template: "v$RESOLVED_VERSION"
 tag-template: "v$RESOLVED_VERSION"
+# Categories group the changelog and resolve the next version from PR labels.
+# The highest matching semver-increment wins; the last entry is the fallback.
 categories:
   - title: "🚀 Features"
-    labels:
-      - "feature"
-      - "enhancement"
+    semver-increment: minor
+    when:
+      labels:
+        - "feature"
+        - "enhancement"
   - title: "🐛 Bug Fixes"
-    labels:
-      - "fix"
-      - "bugfix"
-      - "bug"
+    semver-increment: patch
+    when:
+      labels:
+        - "fix"
+        - "bugfix"
+        - "bug"
   - title: "🧹 Maintenance"
-    labels:
-      - "chore"
-      - "dependencies"
-version-resolver:
-  major:
-    labels:
-      - "feature"
-  minor:
-    labels:
-      - "enhancement"
-  patch:
-    labels:
-      - "fix"
-      - "bugfix"
-      - "bug"
-      - "chore"
-      - "dependencies"
-  default: patch
+    semver-increment: patch
+    when:
+      labels:
+        - "chore"
+        - "dependencies"
+  - type: version-resolver
+    semver-increment: major
+    when:
+      label: "feature"
+  - type: version-resolver
+    semver-increment: patch
 template: |
   ## Changes
 
