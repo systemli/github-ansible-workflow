@@ -48,6 +48,7 @@ calling workflow that depends on the integration job:
       github.event_name == 'pull_request' &&
       github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-24.04
+    permissions: {}
     steps:
       - name: Obtain Access Token
         id: access_token
@@ -63,7 +64,8 @@ calling workflow that depends on the integration job:
           GH_TOKEN: ${{ steps.access_token.outputs.token }}
           GH_REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: gh pr merge "$PR_NUMBER" --admin --squash --delete-branch
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: gh pr merge "$PR_NUMBER" --admin --squash --delete-branch --match-head-commit "$HEAD_SHA"
 ```
 
 ## Ansible Galaxy
