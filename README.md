@@ -39,9 +39,10 @@ jobs:
 
 ### Configuration
 
-| Variable     | Type   | Default | Description               |
-| ------------ | ------ | ------- | ------------------------- |
-| galaxy-token | secret |         | Secret for Ansible Galaxy |
+| Variable     | Type   | Default | Description                                   |
+| ------------ | ------ | ------- | --------------------------------------------- |
+| git-branch   | string | main    | Git branch or tag Ansible Galaxy imports from |
+| galaxy-token | secret |         | Secret for Ansible Galaxy                     |
 
 ### Usage
 
@@ -53,14 +54,15 @@ name: Ansible Galaxy
 
 on:
   push:
-    branches:
-      - main
-  release:
+    tags:
+      - "*"
 
 jobs:
   galaxy:
     name: Ansible Galaxy
     uses: systemli/github-ansible-workflow/.github/workflows/ansible-galaxy-workflow.yaml@main
+    with:
+      git-branch: ${{ github.ref_name }}
     secrets:
       galaxy-token: ${{ secrets.galaxy_api_key }}
 ```
