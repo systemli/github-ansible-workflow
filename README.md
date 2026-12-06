@@ -35,6 +35,39 @@ jobs:
       distros: '[ "debian13", "debian12", "ubuntu2404", "ubuntu2204" ]'
 ```
 
+### Merge Dependabot pull requests
+
+To merge Dependabot pull requests automatically once all tests passed, add a job to the
+calling workflow that depends on the integration job:
+
+```yaml
+  auto-merge:
+    name: Merge Automatically
+    needs: integration
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - name: Obtain Access Token
+        id: access_token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.SYSTEMLI_APP_ID }}
+          private-key: ${{ secrets.SYSTEMLI_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Merge
+        env:
+          GH_TOKEN: ${{ steps.access_token.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: gh pr merge "$PR_NUMBER" --admin --squash --delete-branch --match-head-commit "$HEAD_SHA"
+```
+
 ## Ansible Galaxy
 
 ### Configuration
